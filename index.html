@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JEE Maths Focus Tracker — Arvind Kalia Sir</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273449;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --green: #34d399;
+    --green-soft: rgba(52, 211, 153, 0.15);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.15);
+    --danger: #f87171;
+    --border: #334155;
+    --radius: 14px;
+  }
+  body.light {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #0284c7;
+    --accent-soft: rgba(2, 132, 199, 0.1);
+    --green: #059669;
+    --green-soft: rgba(5, 150, 105, 0.12);
+    --amber: #d97706;
+    --amber-soft: rgba(217, 119, 6, 0.12);
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 60px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .container { max-width: 1040px; margin: 0 auto; padding: 20px 16px; }
+
+  /* Header */
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 20px;
+  }
+  .brand h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; }
+  .brand p { color: var(--muted); font-size: 0.88rem; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  button {
+    font-family: inherit; cursor: pointer; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text);
+    padding: 8px 14px; border-radius: 10px; font-size: 0.88rem; font-weight: 500;
+    transition: all 0.15s ease;
+  }
+  button:hover { border-color: var(--accent); transform: translateY(-1px); }
+  button.primary { background: var(--accent); color: #0b1120; border-color: transparent; font-weight: 600; }
+  button.primary:hover { filter: brightness(1.08); }
+  button.success { background: var(--green); color: #06281e; border-color: transparent; font-weight: 600; }
+  button.amber { background: var(--amber); color: #271a04; border-color: transparent; font-weight: 600; }
+  button.ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+  button.active-tab { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+  /* Stats Bar */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px; margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px;
+  }
+  .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat-val { font-size: 1.4rem; font-weight: 700; margin: 4px 0 8px; }
+  .progress-track { height: 7px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.3s ease; }
+  .progress-fill.green { background: var(--green); }
+  .progress-fill.amber { background: var(--amber); }
+
+  /* Focus & Timer Panel */
+  .timer-panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 22px;
+    display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: center;
+  }
+  @media (max-width: 760px) { .timer-panel { grid-template-columns: 1fr; } }
+
+  .active-lecture-box { display: flex; flex-direction: column; gap: 10px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+    font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 99px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .pill.amber { background: var(--amber-soft); color: var(--amber); }
+  .pill.green { background: var(--green-soft); color: var(--green); }
+  .active-title { font-size: 1.15rem; font-weight: 700; }
+  .active-meta { font-size: 0.85rem; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
+  .active-meta a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .active-meta a:hover { text-decoration: underline; }
+
+  .timer-box {
+    background: var(--surface-2); border-radius: 12px; padding: 16px;
+    text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .timer-display {
+    font-size: 2.8rem; font-weight: 800; font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em; line-height: 1.1;
+  }
+  .timer-presets { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .timer-presets button { padding: 5px 10px; font-size: 0.78rem; }
+  .custom-min-row { display: flex; gap: 6px; align-items: center; justify-content: center; margin-top: 2px; }
+  .custom-min-row input {
+    width: 72px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 0.85rem; text-align: center;
+  }
+  .timer-controls { display: flex; gap: 8px; justify-content: center; margin-top: 4px; }
+
+  /* Controls & Filters */
+  .controls-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .search-input {
+    flex: 1; min-width: 200px; max-width: 320px; padding: 9px 14px;
+    border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 0.9rem;
+  }
+  .search-input:focus { outline: none; border-color: var(--accent); }
+
+  /* Focus Mode hides full list */
+  body.focus-mode .lecture-list-section { display: none; }
+  .focus-banner {
+    display: none; text-align: center; padding: 28px 20px;
+    background: var(--surface); border: 1px dashed var(--accent); border-radius: var(--radius);
+    color: var(--muted);
+  }
+  body.focus-mode .focus-banner { display: block; }
+
+  /* Lecture Cards */
+  .lecture-list { display: flex; flex-direction: column; gap: 10px; }
+  .lecture-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px;
+    display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center;
+    transition: border-color 0.15s, opacity 0.2s;
+  }
+  .lecture-card.is-active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .lecture-card.is-done { opacity: 0.75; }
+  @media (max-width: 680px) {
+    .lecture-card { grid-template-columns: auto 1fr; }
+    .card-actions { grid-column: 1 / -1; justify-content: flex-start !important; }
+  }
+
+  .check-wrap input[type="checkbox"] {
+    width: 22px; height: 22px; accent-color: var(--green); cursor: pointer;
+  }
+  .lec-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .lec-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 6px;
+    background: var(--surface-2); color: var(--muted);
+  }
+  .badge.c11 { color: #38bdf8; background: rgba(56,189,248,0.12); }
+  .badge.c12 { color: #c084fc; background: rgba(192,132,252,0.12); }
+  .lec-title { font-weight: 600; font-size: 0.98rem; }
+  .lecture-card.is-done .lec-title { text-decoration: line-through; color: var(--muted); }
+
+  .practice-bar-wrap {
+    display: flex; align-items: center; gap: 10px; margin-top: 4px; flex-wrap: wrap;
+  }
+  .mini-track { width: 130px; height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+  .mini-fill { height: 100%; background: var(--amber); transition: width 0.25s; }
+  .mini-fill.complete { background: var(--green); }
+  .practice-text { font-size: 0.78rem; color: var(--muted); }
+
+  .card-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .card-actions button { padding: 6px 10px; font-size: 0.8rem; }
+  .card-actions a.yt-btn {
+    display: inline-flex; align-items: center; padding: 6px 10px; font-size: 0.8rem;
+    border-radius: 10px; border: 1px solid var(--border); color: var(--text);
+    text-decoration: none; background: var(--surface-2);
+  }
+  .card-actions a.yt-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: var(--green); color: #052e16;
+    padding: 12px 18px; border-radius: 12px; font-weight: 600; font-size: 0.9rem;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3); opacity: 0; pointer-events: none;
+    transform: translateY(12px); transition: all 0.25s ease; z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <h1>JEE Maths Focus Tracker</h1>
+      <p>Arvind Kalia Sir (11th &amp; 12th) &bull; Offline &amp; ADHD-Friendly</p>
+    </div>
+    <div class="header-actions">
+      <button id="focusModeBtn" onclick="toggleFocusMode()">Focus Mode: OFF</button>
+      <button onclick="toggleTheme()">Theme</button>
+      <button onclick="exportData()">Backup</button>
+      <button onclick="document.getElementById('importFile').click()">Restore</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+    </div>
+  </header>
+
+  <!-- Progress Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Lectures Watched</div>
+      <div class="stat-val" id="statLectures">0 / 111</div>
+      <div class="progress-track"><div class="progress-fill green" id="barLectures" style="width:0%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">2h Practice Completed</div>
+      <div class="stat-val" id="statPractice">0 / 111</div>
+      <div class="progress-track"><div class="progress-fill amber" id="barPractice" style="width:0%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Practice Logged</div>
+      <div class="stat-val" id="statHours">0.0 hrs</div>
+      <div class="progress-track"><div class="progress-fill" id="barHours" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- Sticky Focus & Timer Panel -->
+  <div class="timer-panel">
+    <div class="active-lecture-box">
+      <span class="pill" id="timerModePill">2-Hour Practice Session</span>
+      <div class="active-title" id="activeTitle">Select a lecture to focus on</div>
+      <div class="active-meta" id="activeMeta"></div>
+      <div class="progress-track" style="margin-top:4px;">
+        <div class="progress-fill amber" id="activePracticeBar" style="width:0%"></div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+        <button class="success" onclick="markActiveWatched()">Toggle Watched</button>
+        <button class="ghost" onclick="addPracticeMinutes(state.activeId, 15)">+15m Practice</button>
+        <button class="ghost" onclick="pickNextUnfinished()">Pick Next Unfinished</button>
+      </div>
+    </div>
+
+    <div class="timer-box">
+      <div class="timer-display" id="timerDisplay">02:00:00</div>
+      <div class="timer-presets">
+        <button onclick="setTimerPreset(15, '15m Quick Start')">15m Start</button>
+        <button onclick="setTimerPreset(25, '25m Pomodoro')">25m Pomo</button>
+        <button onclick="setTimerPreset(50, '50m Deep Work')">50m Deep</button>
+        <button class="amber" onclick="setTimerPreset(120, '2-Hour Practice Session')">2h Practice</button>
+      </div>
+      <div class="custom-min-row">
+        <input type="number" id="customMinutes" min="1" max="300" placeholder="Mins" />
+        <button onclick="setCustomTimer()">Set Custom</button>
+      </div>
+      <div class="timer-controls">
+        <button class="primary" id="startPauseBtn" onclick="toggleTimer()">Start</button>
+        <button onclick="resetTimer()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Focus Mode Banner -->
+  <div class="focus-banner">
+    <h3 style="color:var(--text); margin-bottom:6px;">Focus Mode Active</h3>
+    <p style="margin-bottom:14px;">The full 111-lecture list is hidden so your brain can lock onto just this one task.</p>
+    <button onclick="toggleFocusMode()">Show Full Checklist</button>
+  </div>
+
+  <!-- Checklist Section -->
+  <div class="lecture-list-section">
+    <div class="controls-bar">
+      <div class="filter-group" id="classFilters">
+        <button class="active-tab" onclick="setClassFilter('all', this)">All (111)</button>
+        <button onclick="setClassFilter('11th', this)">Class 11 (61)</button>
+        <button onclick="setClassFilter('12th', this)">Class 12 (50)</button>
+      </div>
+      <div class="filter-group" id="statusFilters">
+        <button class="active-tab" onclick="setStatusFilter('all', this)">All</button>
+        <button onclick="setStatusFilter('pending', this)">Pending</button>
+        <button onclick="setStatusFilter('practice', this)">Needs 2h Practice</button>
+        <button onclick="setStatusFilter('done', this)">Completed</button>
+      </div>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search chapter or lecture..." oninput="renderList()" />
+    </div>
+
+    <div class="lecture-list" id="lectureList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const LECTURES = [{"id": "11th_1", "class": "11th", "pos": 1, "chapter": "Basic Mathematics", "title": "Basic Mathematics Class 11 | Lecture 1", "url": "https://www.youtube.com/watch?v=-eYcaoA2uj4&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 10m 53s"}, {"id": "11th_2", "class": "11th", "pos": 2, "chapter": "Basic Mathematics", "title": "Basic Mathematics Class 11 | Lecture 2", "url": "https://www.youtube.com/watch?v=eCPAG522Xd4&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 51m 9s"}, {"id": "11th_3", "class": "11th", "pos": 3, "chapter": "Basic Mathematics", "title": "Basic Mathematics Class 11 | Lecture 3", "url": "https://www.youtube.com/watch?v=nyml1Gw9H3I&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 59m 18s"}, {"id": "11th_4", "class": "11th", "pos": 4, "chapter": "Basic Mathematics", "title": "Basic Mathematics Class 11 | Top Practice Problems", "url": "https://www.youtube.com/watch?v=jxW0PsgcIp0&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "56m 13s"}, {"id": "11th_5", "class": "11th", "pos": 5, "chapter": "Sets Relations & Functions", "title": "Sets Relations & Functions Class 11 | Lecture 1", "url": "https://www.youtube.com/watch?v=BY3RXW8CDq4&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 49m"}, {"id": "11th_6", "class": "11th", "pos": 6, "chapter": "Sets Relations & Functions", "title": "Sets Relations & Functions Class 11 | Lecture 2", "url": "https://www.youtube.com/watch?v=wyeK5STtwcA&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 24m 37s"}, {"id": "11th_7", "class": "11th", "pos": 7, "chapter": "Sets Relations & Functions", "title": "Sets Relations & Functions Class 11 | Lecture 3", "url": "https://www.youtube.com/watch?v=kQP2AFRB_xk&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 22m 23s"}, {"id": "11th_8", "class": "11th", "pos": 8, "chapter": "Sets Relations & Functions", "title": "Sets Relations & Functions Class 11 | Lecture 4", "url": "https://www.youtube.com/watch?v=yrIV_SAFhTs&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 20m 20s"}, {"id": "11th_9", "class": "11th", "pos": 9, "chapter": "Sets Relations & Functions", "title": "Sets Relations & Functions Class 11 | Lecture 5", "url": "https://www.youtube.com/watch?v=V6aFW40Sw2k&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 13m"}, {"id": "11th_10", "class": "11th", "pos": 10, "chapter": "Sets Relations & Functions", "title": "Sets Relations & Functions Class 11 | Lecture 6", "url": "https://www.youtube.com/watch?v=iYljYdaEBlY&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 5m 21s"}, {"id": "11th_11", "class": "11th", "pos": 11, "chapter": "Sets, Relations and Functions", "title": "Sets, Relations and Functions | Top Practice Problems | IIT JEE Maths (11th)", "url": "https://www.youtube.com/watch?v=Ntac1PZsmAk&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 50m 41s"}, {"id": "11th_12", "class": "11th", "pos": 12, "chapter": "Sets, Relations & Functions", "title": "Sets, Relations & Functions Class 11 | PYQ", "url": "https://www.youtube.com/watch?v=ACBEtiEVt60&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 52m 39s"}, {"id": "11th_13", "class": "11th", "pos": 13, "chapter": "Quadratic Equations", "title": "Quadratic Equations Class 11 | Lecture 1", "url": "https://www.youtube.com/watch?v=oiqvYI1AZ5w&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 7m 47s"}, {"id": "11th_14", "class": "11th", "pos": 14, "chapter": "Quadratic Equations", "title": "Quadratic Equations Class 11 | Lecture 2", "url": "https://www.youtube.com/watch?v=SjAugiJeq5A&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 6m 49s"}, {"id": "11th_15", "class": "11th", "pos": 15, "chapter": "Quadratic Equations", "title": "Quadratic Equations Class 11 | Lecture 3", "url": "https://www.youtube.com/watch?v=yoX4pytoGng&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 55m 40s"}, {"id": "11th_16", "class": "11th", "pos": 16, "chapter": "Quadratic equations", "title": "Quadratic equations Class 11 | Top Practice Problems", "url": "https://www.youtube.com/watch?v=D3dRcqmVZvc&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 49m 16s"}, {"id": "11th_17", "class": "11th", "pos": 17, "chapter": "Quadratic Equations", "title": "Quadratic Equations Class 11 | PYQ", "url": "https://www.youtube.com/watch?v=7XBa9LUBuI0&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 44m 36s"}, {"id": "11th_18", "class": "11th", "pos": 18, "chapter": "Sequence and Series", "title": "Sequence and Series Class 11 | Lecture 1", "url": "https://www.youtube.com/watch?v=Wz2WfE0XbtA&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 19m 2s"}, {"id": "11th_19", "class": "11th", "pos": 19, "chapter": "Sequence and Series", "title": "Sequence and Series Class 11 | Lecture 2", "url": "https://www.youtube.com/watch?v=TeEmJRubN_4&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 15m 23s"}, {"id": "11th_20", "class": "11th", "pos": 20, "chapter": "Sequence and Series", "title": "Sequence and Series Class 11 | Lecture 3", "url": "https://www.youtube.com/watch?v=CslKePCp-0I&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 3m 59s"}, {"id": "11th_21", "class": "11th", "pos": 21, "chapter": "Sequence and Series", "title": "Sequence and Series Class 11 | Lecture 4", "url": "https://www.youtube.com/watch?v=PLhP2lGzIiI&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 9m 32s"}, {"id": "11th_22", "class": "11th", "pos": 22, "chapter": "Sequence and Series", "title": "Sequence and Series Class 11 | Lecture 5", "url": "https://www.youtube.com/watch?v=mPT9WX09wyI&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 14m 12s"}, {"id": "11th_23", "class": "11th", "pos": 23, "chapter": "Sequence and Series", "title": "Sequence and Series Class 11 | Top Practice Problems", "url": "https://www.youtube.com/watch?v=hOWC-eTMJ_Q&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 45m 35s"}, {"id": "11th_24", "class": "11th", "pos": 24, "chapter": "Sequence and Series", "title": "Sequence and Series Class 11 | PYQ", "url": "https://www.youtube.com/watch?v=q4Y580qFSrQ&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 51m 43s"}, {"id": "11th_25", "class": "11th", "pos": 25, "chapter": "Trigonometry", "title": "Trigonometry Class 11 | Lecture 1", "url": "https://www.youtube.com/watch?v=fgw8iOsIROM&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 34m 3s"}, {"id": "11th_26", "class": "11th", "pos": 26, "chapter": "Trigonometry", "title": "Trigonometry Class 11 | Lecture 2", "url": "https://www.youtube.com/watch?v=q2ao83UbqMY&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 8m 9s"}, {"id": "11th_27", "class": "11th", "pos": 27, "chapter": "Trigonometry", "title": "Trigonometry Class 11 | Lecture 3", "url": "https://www.youtube.com/watch?v=imjxTmVZdQ8&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 25m 43s"}, {"id": "11th_28", "class": "11th", "pos": 28, "chapter": "Trigonometry", "title": "Trigonometry Class 11 | Lecture 4", "url": "https://www.youtube.com/watch?v=0AriQwU4it8&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 42m 9s"}, {"id": "11th_29", "class": "11th", "pos": 29, "chapter": "Trigonometry", "title": "Trigonometry Class 11 | Lecture 5", "url": "https://www.youtube.com/watch?v=5twl0SIW1zE&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 42m 54s"}, {"id": "11th_30", "class": "11th", "pos": 30, "chapter": "Trigonometry", "title": "Trigonometry Class 11 | Lecture 6", "url": "https://www.youtube.com/watch?v=FXBJcuTByc0&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 42m 48s"}, {"id": "11th_31", "class": "11th", "pos": 31, "chapter": "Trigonometry", "title": "Trigonometry Class 11 | Top Practice Problem", "url": "https://www.youtube.com/watch?v=YlU7xC9aK4c&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 36m 23s"}, {"id": "11th_32", "class": "11th", "pos": 32, "chapter": "Solution Of Triangle", "title": "Solution Of Triangle Class 11 | One Shot | Marathon", "url": "https://www.youtube.com/watch?v=cHu9lvGw8cQ&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 20m 3s"}, {"id": "11th_33", "class": "11th", "pos": 33, "chapter": "Trigonometry and Solution of triangles", "title": "Trigonometry and Solution of triangles Class 11 | PYQ", "url": "https://www.youtube.com/watch?v=nVKIXySuSzI&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 13m 35s"}, {"id": "11th_34", "class": "11th", "pos": 34, "chapter": "Complex numbers -1", "title": "Complex numbers -1 Class 11 | Lecture 1", "url": "https://www.youtube.com/watch?v=lxwr_saS6og&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 15m 20s"}, {"id": "11th_35", "class": "11th", "pos": 35, "chapter": "Complex numbers -1", "title": "Complex numbers -1 Class 11 | Lecture 2", "url": "https://www.youtube.com/watch?v=Ta4GkMEqEq0&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 52m 44s"}, {"id": "11th_36", "class": "11th", "pos": 36, "chapter": "Complex numbers -1", "title": "Complex numbers -1 Class 11 | Lecture 3", "url": "https://www.youtube.com/watch?v=GP6_wX9L5iU&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 30m 27s"}, {"id": "11th_37", "class": "11th", "pos": 37, "chapter": "Complex numbers", "title": "Complex numbers Class 11 | Top Practice Problems", "url": "https://www.youtube.com/watch?v=KkY1wq4hWbI&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 13m 50s"}, {"id": "11th_38", "class": "11th", "pos": 38, "chapter": "Complex Numbers", "title": "Complex Numbers Class 11 | PYQ", "url": "https://www.youtube.com/watch?v=5fFJQ7Ndym0&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 51m 2s"}, {"id": "11th_39", "class": "11th", "pos": 39, "chapter": "Limits and Derivatives", "title": "Limits and Derivatives Class 11 | One Shot | Marathon", "url": "https://www.youtube.com/watch?v=GSCuk91fBbo&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "5h 34m 55s"}, {"id": "11th_40", "class": "11th", "pos": 40, "chapter": "Limits & Derivatives", "title": "Limits & Derivatives Class 11 | Top Practice Problem", "url": "https://www.youtube.com/watch?v=1tDIqmcvrO8&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 37m 56s"}, {"id": "11th_41", "class": "11th", "pos": 41, "chapter": "Limits", "title": "Limits Class 11 | PYQ", "url": "https://www.youtube.com/watch?v=V1KXCIleE28&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 53m 7s"}, {"id": "11th_42", "class": "11th", "pos": 42, "chapter": "Straight Lines", "title": "Straight Lines Class 11 | One Shot | Marathon", "url": "https://www.youtube.com/watch?v=2O93MbW1A-g&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "7h 45m 24s"}, {"id": "11th_43", "class": "11th", "pos": 43, "chapter": "Pair Of Straight Lines", "title": "Pair Of Straight Lines Class 11 | One Shot | Marathon", "url": "https://www.youtube.com/watch?v=n1HpjxY1Esw&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "3h 8m 52s"}, {"id": "11th_44", "class": "11th", "pos": 44, "chapter": "Straight lines & Pair of lines", "title": "Straight lines & Pair of lines | Top Practice Problem", "url": "https://www.youtube.com/watch?v=gXh-FzGxtFI&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 20m 9s"}, {"id": "11th_45", "class": "11th", "pos": 45, "chapter": "Straight Line & Pair of Straight Lines", "title": "Straight Line & Pair of Straight Lines Class 11 | PYQ", "url": "https://www.youtube.com/watch?v=dOY3dRsOpXg&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 18m 24s"}, {"id": "11th_46", "class": "11th", "pos": 46, "chapter": "Circles JEE", "title": "Circles JEE Class 11 | One Shot | Marathon", "url": "https://www.youtube.com/watch?v=Lq11wu96asc&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "6h 22m 22s"}, {"id": "11th_47", "class": "11th", "pos": 47, "chapter": "Circles", "title": "Circles Class 11 | Top Practice Problems", "url": "https://www.youtube.com/watch?v=2VzbR7Ynlqw&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 13m 26s"}, {"id": "11th_48", "class": "11th", "pos": 48, "chapter": "Circles", "title": "Circles Class 11 | PYQ", "url": "https://www.youtube.com/watch?v=zsXkVRHCZ_c&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 35m 31s"}, {"id": "11th_49", "class": "11th", "pos": 49, "chapter": "Parabola JEE #1", "title": "Parabola JEE #1 Class 11 | One Shot | Marathon", "url": "https://www.youtube.com/watch?v=IXmkWSer9tU&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 48m 40s"}, {"id": "11th_50", "class": "11th", "pos": 50, "chapter": "Parabola JEE #2", "title": "Parabola JEE #2 Class 11 | One Shot | Marathon", "url": "https://www.youtube.com/watch?v=K4U2wFW11qs&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 43m 10s"}, {"id": "11th_51", "class": "11th", "pos": 51, "chapter": "Parabola", "title": "Parabola Class 11 | Top Practice Problems", "url": "https://www.youtube.com/watch?v=y_KwJYVVevs&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 5m 10s"}, {"id": "11th_52", "class": "11th", "pos": 52, "chapter": "Ellipse JEE", "title": "Ellipse JEE Class 11 | One Shot | Marathon", "url": "https://www.youtube.com/watch?v=ROxEZPGZyjE&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "3h 14m 55s"}, {"id": "11th_53", "class": "11th", "pos": 53, "chapter": "Hyperbola", "title": "Hyperbola Class 11 | One Shot | Marathon", "url": "https://www.youtube.com/watch?v=TjLEbUQiGeU&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "3h 1m 55s"}, {"id": "11th_54", "class": "11th", "pos": 54, "chapter": "Ellipse & Hyperbola", "title": "Ellipse & Hyperbola Class 11 | Top Practice Problems", "url": "https://www.youtube.com/watch?v=1mhZsMf7U2Y&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 48m 11s"}, {"id": "11th_55", "class": "11th", "pos": 55, "chapter": "Conic sections", "title": "Conic sections Class 11 | PYQ", "url": "https://www.youtube.com/watch?v=X7SWiLmi-mU&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 58m 25s"}, {"id": "11th_56", "class": "11th", "pos": 56, "chapter": "Binomial Theorem", "title": "Binomial Theorem Class 11 | One Shot | Marathon", "url": "https://www.youtube.com/watch?v=y53keHLPFo4&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "5h 44m 45s"}, {"id": "11th_57", "class": "11th", "pos": 57, "chapter": "Binomial Theorem", "title": "Binomial Theorem Class 11 | PYQ", "url": "https://www.youtube.com/watch?v=igME7hF-3mU&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 58m 13s"}, {"id": "11th_58", "class": "11th", "pos": 58, "chapter": "Permutation and Combination", "title": "Permutation and Combination Class 11 | One Shot | Marathon", "url": "https://www.youtube.com/watch?v=6F-Drfw8CzE&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "6h 18m 16s"}, {"id": "11th_59", "class": "11th", "pos": 59, "chapter": "Permutations & Combinations", "title": "Permutations & Combinations | Top Practice Problems", "url": "https://www.youtube.com/watch?v=_gUQDNl_-C0&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 5m 43s"}, {"id": "11th_60", "class": "11th", "pos": 60, "chapter": "Permutation and Combinations", "title": "Permutation and Combinations Class 11 | PYQ", "url": "https://www.youtube.com/watch?v=v_CS0ckmYnw&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "2h 26s"}, {"id": "11th_61", "class": "11th", "pos": 61, "chapter": "Statistics", "title": "Statistics Class 11 | One Shot | Marathon", "url": "https://www.youtube.com/watch?v=NNK3IBHh_GY&list=PLCtUyOrCJbxz9xheItUyFC0s3Mcuh35RQ", "duration": "1h 36m 40s"}, {"id": "12th_1", "class": "12th", "pos": 1, "chapter": "Determinants", "title": "Determinants Class 12 | Lecture 1", "url": "https://www.youtube.com/watch?v=ap7LbSVX_yQ&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "2h 5m 58s"}, {"id": "12th_2", "class": "12th", "pos": 2, "chapter": "Determinants", "title": "Determinants Class 12 | Lecture 2", "url": "https://www.youtube.com/watch?v=AJFIq7ru0nA&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "2h 4m 15s"}, {"id": "12th_3", "class": "12th", "pos": 3, "chapter": "Determinants", "title": "Determinants Class 12 | Lecture 3", "url": "https://www.youtube.com/watch?v=q-39Dwcurio&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 45m 10s"}, {"id": "12th_4", "class": "12th", "pos": 4, "chapter": "Determinants", "title": "Determinants Class 12 | Top Practice Problem", "url": "https://www.youtube.com/watch?v=1hOGEqbRrnw&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 35m 3s"}, {"id": "12th_5", "class": "12th", "pos": 5, "chapter": "Matrices", "title": "Matrices Class 12 | Lecture 1", "url": "https://www.youtube.com/watch?v=Zc2jpRsINQU&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "2h 25m 23s"}, {"id": "12th_6", "class": "12th", "pos": 6, "chapter": "Matrices", "title": "Matrices Class 12 | Lecture 2", "url": "https://www.youtube.com/watch?v=l3ygFG9JUTg&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "2h 5m 37s"}, {"id": "12th_7", "class": "12th", "pos": 7, "chapter": "Matrices", "title": "Matrices Class 12 | Top Practice Problem", "url": "https://www.youtube.com/watch?v=ucupoohB95U&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 15m 17s"}, {"id": "12th_8", "class": "12th", "pos": 8, "chapter": "Determinants and Matrices", "title": "Determinants and Matrices Class 12 | PYQ", "url": "https://www.youtube.com/watch?v=8lOYjoL2voQ&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 21m 58s"}, {"id": "12th_9", "class": "12th", "pos": 9, "chapter": "Relations & Functions", "title": "Relations & Functions Class 12 | Lecture 1", "url": "https://www.youtube.com/watch?v=y_SE9WFur3U&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "2h 13m 59s"}, {"id": "12th_10", "class": "12th", "pos": 10, "chapter": "Relations & Functions", "title": "Relations & Functions Class 12 | Lecture 2", "url": "https://www.youtube.com/watch?v=MekdWE_mpb8&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "2h 58s"}, {"id": "12th_11", "class": "12th", "pos": 11, "chapter": "Relations & Functions", "title": "Relations & Functions Class 12 | Lecture 3", "url": "https://www.youtube.com/watch?v=xrAQOa-ain4&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 18m 51s"}, {"id": "12th_12", "class": "12th", "pos": 12, "chapter": "Relations & Functions", "title": "Relations & Functions Class 12 | Top Practice Problem", "url": "https://www.youtube.com/watch?v=EZjvzu7rEb0&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 5m 30s"}, {"id": "12th_13", "class": "12th", "pos": 13, "chapter": "Inverse Trigonometric Functions", "title": "Inverse Trigonometric Functions Class 12 | Lecture 1", "url": "https://www.youtube.com/watch?v=E0Uv3IsDrRU&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 58m 44s"}, {"id": "12th_14", "class": "12th", "pos": 14, "chapter": "Inverse Trigonometric Functions", "title": "Inverse Trigonometric Functions Class 12 | Lecture 2", "url": "https://www.youtube.com/watch?v=jnsiQihNX6s&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 50m 21s"}, {"id": "12th_15", "class": "12th", "pos": 15, "chapter": "Inverse Trigonometric functions", "title": "Inverse Trigonometric functions Class 12 | Lecture 3", "url": "https://www.youtube.com/watch?v=LXIvrspU6jI&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 40m 37s"}, {"id": "12th_16", "class": "12th", "pos": 16, "chapter": "ITF", "title": "ITF Class 12 | Top Practice Problem", "url": "https://www.youtube.com/watch?v=4UhXIBxmE5M&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 37m 26s"}, {"id": "12th_17", "class": "12th", "pos": 17, "chapter": "Relation & Functions, ITF", "title": "Relation & Functions, ITF Class 12 | PYQ", "url": "https://www.youtube.com/watch?v=6Q8Zi5WNq-w&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 34m 29s"}, {"id": "12th_18", "class": "12th", "pos": 18, "chapter": "Continuity & Differentiability", "title": "Continuity & Differentiability Class 12 | Lecture 1", "url": "https://www.youtube.com/watch?v=jZTXPkTE2As&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "2h 2m 25s"}, {"id": "12th_19", "class": "12th", "pos": 19, "chapter": "Continuity and Differentiability", "title": "Continuity and Differentiability Class 12 | Lecture 2", "url": "https://www.youtube.com/watch?v=NrFZFQFr_ek&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "2h 5m 27s"}, {"id": "12th_20", "class": "12th", "pos": 20, "chapter": "Continuity & Differentiability", "title": "Continuity & Differentiability | Top Practice Problem", "url": "https://www.youtube.com/watch?v=9ox5pQx1C6s&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 40m 54s"}, {"id": "12th_21", "class": "12th", "pos": 21, "chapter": "Differentiation", "title": "Differentiation Class 12 | Lecture 1", "url": "https://www.youtube.com/watch?v=1hOqNz4rK-s&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "2h 4m 24s"}, {"id": "12th_22", "class": "12th", "pos": 22, "chapter": "Differentiation", "title": "Differentiation Class 12 | Lecture 2", "url": "https://www.youtube.com/watch?v=MjG22QOFxF0&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 28m 58s"}, {"id": "12th_23", "class": "12th", "pos": 23, "chapter": "Differentiation", "title": "Differentiation Class 12 | Lecture 3", "url": "https://www.youtube.com/watch?v=67H7PDo00SQ&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "2h 35s"}, {"id": "12th_24", "class": "12th", "pos": 24, "chapter": "Differentiation", "title": "Differentiation Class 12 | Top Practice Problem", "url": "https://www.youtube.com/watch?v=uCWtM9mkrgE&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 26m 30s"}, {"id": "12th_25", "class": "12th", "pos": 25, "chapter": "Continuity, Differentiability & Differentiation", "title": "Continuity, Differentiability & Differentiation | PYQ", "url": "https://www.youtube.com/watch?v=ysO_20lgr_4&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "2h 32m 54s"}, {"id": "12th_26", "class": "12th", "pos": 26, "chapter": "Applications of Derivatives", "title": "Applications of Derivatives Class 12 | Lecture 1", "url": "https://www.youtube.com/watch?v=4-PqqZYZ07o&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 44m 58s"}, {"id": "12th_27", "class": "12th", "pos": 27, "chapter": "Applications of Derivatives", "title": "Applications of Derivatives Class 12 | Lecture 2", "url": "https://www.youtube.com/watch?v=dEXac6poa48&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 36m 9s"}, {"id": "12th_28", "class": "12th", "pos": 28, "chapter": "Applications of Derivatives", "title": "Applications of Derivatives Class 12 | Lecture 3", "url": "https://www.youtube.com/watch?v=gmO5iLqey1o&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "2h 20m 15s"}, {"id": "12th_29", "class": "12th", "pos": 29, "chapter": "Applications of Derivatives", "title": "Applications of Derivatives Class 12 | Lecture 4", "url": "https://www.youtube.com/watch?v=divGX8y82WQ&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 46m 26s"}, {"id": "12th_30", "class": "12th", "pos": 30, "chapter": "Applications of Derivatives", "title": "Applications of Derivatives Class 12 | Lecture 5", "url": "https://www.youtube.com/watch?v=tpvuv1TFPoY&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 42m 8s"}, {"id": "12th_31", "class": "12th", "pos": 31, "chapter": "Applications of Derivatives", "title": "Applications of Derivatives Class 12 | Lecture 6", "url": "https://www.youtube.com/watch?v=3t1T-RoxpK4&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 38m 2s"}, {"id": "12th_32", "class": "12th", "pos": 32, "chapter": "Application of Derivatives JEE [\ud835\udc13\ud835\udc28\ud835\udc29 \ud835\udc0f\ud835\udc2b\ud835\udc1a\ud835\udc1c\ud835\udc2d\ud835\udc22\ud835\udc1c\ud835\udc1e \ud835\udc0f\ud835\udc2b\ud835\udc28\ud835\udc1b\ud835\udc25\ud835\udc1e\ud835\udc26\ud835\udc2c]", "title": "Application of Derivatives JEE [\ud835\udc13\ud835\udc28\ud835\udc29 \ud835\udc0f\ud835\udc2b\ud835\udc1a\ud835\udc1c\ud835\udc2d\ud835\udc22\ud835\udc1c\ud835\udc1e \ud835\udc0f\ud835\udc2b\ud835\udc28\ud835\udc1b\ud835\udc25\ud835\udc1e\ud835\udc26\ud835\udc2c] | IIT JEE Maths | JEE 2022 | \ud835\udc15\ud835\udc09\ud835\udc04\ud835\udc04 \ud835\udc04\ud835\udc25\ud835\udc22\ud835\udc2d\ud835\udc1e \ud835\udc0b\ud835\udc08\ud835\udc15\ud835\udc04", "url": "https://www.youtube.com/watch?v=FKM0x4xHyhY&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "2h 8m 5s"}, {"id": "12th_33", "class": "12th", "pos": 33, "chapter": "Application of Derivatives", "title": "Application of Derivatives Class 12 | PYQ", "url": "https://www.youtube.com/watch?v=4yMX2azALEU&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 56m 57s"}, {"id": "12th_34", "class": "12th", "pos": 34, "chapter": "Indefinite Integration", "title": "Indefinite Integration Class 12 | One Shot | Marathon", "url": "https://www.youtube.com/watch?v=UGFNp4JJ-no&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "6h 52m 24s"}, {"id": "12th_35", "class": "12th", "pos": 35, "chapter": "Indefinite Integration JEE [Top Practice Problems]", "title": "Indefinite Integration JEE [Top Practice Problems] | IIT JEE Maths (12th) | JEE 2022 | Aditya Sir", "url": "https://www.youtube.com/watch?v=p2ZM7m0-hOw&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 41m 17s"}, {"id": "12th_36", "class": "12th", "pos": 36, "chapter": "Definite Integration", "title": "Definite Integration Class 12 | One Shot | Marathon", "url": "https://www.youtube.com/watch?v=pMb2buQxsa4&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "5h 41m 57s"}, {"id": "12th_37", "class": "12th", "pos": 37, "chapter": "Definite Integration JEE [Top Practice Problems]", "title": "Definite Integration JEE [Top Practice Problems] | IIT JEE Maths (12th) | JEE 2022 | Aditya Sir", "url": "https://www.youtube.com/watch?v=MZQt7R_QO5o&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 54m 58s"}, {"id": "12th_38", "class": "12th", "pos": 38, "chapter": "Integration", "title": "Integration Class 12 | PYQ", "url": "https://www.youtube.com/watch?v=DDIrv9K4y-Y&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "2h 35m 58s"}, {"id": "12th_39", "class": "12th", "pos": 39, "chapter": "Area Under Curve", "title": "Area Under Curve Class 12 | One Shot | Marathon", "url": "https://www.youtube.com/watch?v=_l5nx9Cdu4A&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "2h 27m 10s"}, {"id": "12th_40", "class": "12th", "pos": 40, "chapter": "Differential Equations", "title": "Differential Equations Class 12 | One Shot | Marathon", "url": "https://www.youtube.com/watch?v=SioovRaMHAE&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "4h 51m 6s"}, {"id": "12th_41", "class": "12th", "pos": 41, "chapter": "Differential Equations JEE\ud83d\udd25 [Top Practice Problems]", "title": "Differential Equations JEE\ud83d\udd25 [Top Practice Problems] | JEE 2022 (12th Maths)", "url": "https://www.youtube.com/watch?v=b_Fdwc31APo&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 4m 35s"}, {"id": "12th_42", "class": "12th", "pos": 42, "chapter": "Vectors", "title": "Vectors Class 12 | One Shot | Marathon", "url": "https://www.youtube.com/watch?v=z5tokaL0Kb0&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "5h 18m 57s"}, {"id": "12th_43", "class": "12th", "pos": 43, "chapter": "3D Geometry", "title": "3D Geometry Class 12 | One Shot | Marathon", "url": "https://www.youtube.com/watch?v=rausrQWI33U&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "4h 37m 5s"}, {"id": "12th_44", "class": "12th", "pos": 44, "chapter": "Vectors JEE & 3D Geometry JEE \ud83d\udd25 [Top Practice Problems]", "title": "Vectors JEE & 3D Geometry JEE \ud83d\udd25 [Top Practice Problems] | JEE 2022 (12th Maths)", "url": "https://www.youtube.com/watch?v=Jnn66orFOAM&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 27m 46s"}, {"id": "12th_45", "class": "12th", "pos": 45, "chapter": "Vectors", "title": "Vectors Class 12 | PYQ", "url": "https://www.youtube.com/watch?v=cjdp8JYvS1o&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 55m 51s"}, {"id": "12th_46", "class": "12th", "pos": 46, "chapter": "3D Geometry", "title": "3D Geometry Class 12 | PYQ", "url": "https://www.youtube.com/watch?v=N1ouVUXiQlY&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "2h 12m 35s"}, {"id": "12th_47", "class": "12th", "pos": 47, "chapter": "Probability", "title": "Probability Class 12 | One Shot | Marathon", "url": "https://www.youtube.com/watch?v=BgJWPEcKO3g&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "4h 17m 15s"}, {"id": "12th_48", "class": "12th", "pos": 48, "chapter": "Probability JEE\ud83d\udd25 [ Top Practice Problems ]", "title": "Probability JEE\ud83d\udd25 [ Top Practice Problems ] | JEE 2022 (12th Maths) | Aditya Bhardwaj Sir", "url": "https://www.youtube.com/watch?v=LeTf_k6LvPg&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 13m 53s"}, {"id": "12th_49", "class": "12th", "pos": 49, "chapter": "Probability JEE\ud83d\udd25 [ JEE Previous Year Questions ]", "title": "Probability JEE\ud83d\udd25 [ JEE Previous Year Questions ] | JEE 2022 (12th Maths) | Aditya Sir", "url": "https://www.youtube.com/watch?v=I8x9zE2bkjY&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "1h 41m 51s"}, {"id": "12th_50", "class": "12th", "pos": 50, "chapter": "Differentiation", "title": "Differentiation Class 12 | One Shot | Marathon", "url": "https://www.youtube.com/watch?v=TBiwisiS_cg&list=PLCtUyOrCJbxw_AY9bMltLTQzb6R2Tk8yP", "duration": "4h 48m 26s"}];
+const STORAGE_KEY = "jee_maths_adhd_tracker_v1";
+
+// State
+let state = {
+  watched: {},        // { id: true }
+  practiceMins: {},   // { id: number (0..120+) }
+  activeId: LECTURES[0].id,
+  theme: "dark",
+  focusMode: false
+};
+
+let classFilter = "all";
+let statusFilter = "all";
+
+// Timer state
+let totalSeconds = 120 * 60;
+let remainingSeconds = 120 * 60;
+let timerInterval = null;
+let isRunning = false;
+let currentModeLabel = "2-Hour Practice Session";
+let secondsTickedSinceSave = 0;
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      state = { ...state, ...parsed };
+    }
+  } catch (e) { console.error(e); }
+  if (state.theme === "light") document.body.classList.add("light");
+  if (state.focusMode) {
+    document.body.classList.add("focus-mode");
+    document.getElementById("focusModeBtn").textContent = "Focus Mode: ON";
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function playChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(528, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.4);
+    gain.gain.setValueAtTime(0.18, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.0);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 1.0);
+  } catch (e) {}
+}
+
+// Active Lecture & Timer
+function setActiveLecture(id, startPractice = false) {
+  state.activeId = id;
+  saveState();
+  renderActivePanel();
+  renderList();
+  if (startPractice) {
+    const logged = state.practiceMins[id] || 0;
+    const remMins = Math.max(1, 120 - logged);
+    setTimerPreset(remMins, `2h Practice (${remMins}m left)`);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+function renderActivePanel() {
+  const lec = LECTURES.find(l => l.id === state.activeId) || LECTURES[0];
+  const mins = state.practiceMins[lec.id] || 0;
+  const pct = Math.min(100, Math.round((mins / 120) * 100));
+  const isWatched = !!state.watched[lec.id];
+
+  document.getElementById("activeTitle").textContent = `${lec.class} • #${lec.pos} — ${lec.title}`;
+  document.getElementById("activeMeta").innerHTML = `
+    <span>Duration: <strong>${lec.duration}</strong></span>
+    <span>Practice: <strong>${mins} / 120 min</strong> (${pct}%)</span>
+    <span>Status: <strong>${isWatched ? "Watched" : "Not Watched"}</strong></span>
+    <a href="${lec.url}" target="_blank" rel="noopener">Open on YouTube &nearr;</a>
+  `;
+  document.getElementById("activePracticeBar").style.width = pct + "%";
+  document.getElementById("activePracticeBar").className = "progress-fill " + (pct >= 100 ? "green" : "amber");
+}
+
+function formatTime(sec) {
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  const pad = n => String(n).padStart(2, "0");
+  return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
+
+function updateTimerDisplay() {
+  document.getElementById("timerDisplay").textContent = formatTime(remainingSeconds);
+  document.title = isRunning ? `(${formatTime(remainingSeconds)}) JEE Maths Tracker` : "JEE Maths Focus Tracker";
+}
+
+function setTimerPreset(mins, label) {
+  stopTimer();
+  totalSeconds = mins * 60;
+  remainingSeconds = totalSeconds;
+  currentModeLabel = label;
+  document.getElementById("timerModePill").textContent = label;
+  updateTimerDisplay();
+}
+
+function setCustomTimer() {
+  const val = parseInt(document.getElementById("customMinutes").value, 10);
+  if (!val || val < 1) return showToast("Enter valid minutes (1-300)");
+  setTimerPreset(val, `Custom Timer (${val}m)`);
+}
+
+function toggleTimer() {
+  if (isRunning) {
+    stopTimer();
+  } else {
+    isRunning = true;
+    document.getElementById("startPauseBtn").textContent = "Pause";
+    timerInterval = setInterval(() => {
+      if (remainingSeconds > 0) {
+        remainingSeconds--;
+        secondsTickedSinceSave++;
+        if (secondsTickedSinceSave >= 60) {
+          secondsTickedSinceSave = 0;
+          addPracticeMinutes(state.activeId, 1, true);
+        }
+        updateTimerDisplay();
+      } else {
+        stopTimer();
+        playChime();
+        showToast("Session Complete! Great focus!");
+      }
+    }, 1000);
+  }
+}
+
+function stopTimer() {
+  isRunning = false;
+  clearInterval(timerInterval);
+  document.getElementById("startPauseBtn").textContent = "Start";
+  updateTimerDisplay();
+}
+
+function resetTimer() {
+  stopTimer();
+  remainingSeconds = totalSeconds;
+  updateTimerDisplay();
+}
+
+// Progress Actions
+function toggleWatched(id) {
+  state.watched[id] = !state.watched[id];
+  saveState();
+  updateStats();
+  renderActivePanel();
+  renderList();
+  if (state.watched[id]) showToast("Lecture marked watched!");
+}
+
+function markActiveWatched() {
+  toggleWatched(state.activeId);
+}
+
+function addPracticeMinutes(id, mins, silent = false) {
+  state.practiceMins[id] = (state.practiceMins[id] || 0) + mins;
+  saveState();
+  updateStats();
+  renderActivePanel();
+  renderList();
+  if (!silent) showToast(`+${mins}m practice logged!`);
+}
+
+function completePractice(id) {
+  state.practiceMins[id] = Math.max(120, state.practiceMins[id] || 0);
+  saveState();
+  updateStats();
+  renderActivePanel();
+  renderList();
+  showToast("2-Hour Practice Completed!");
+}
+
+function pickNextUnfinished() {
+  const next = LECTURES.find(l => !state.watched[l.id] || (state.practiceMins[l.id] || 0) < 120);
+  if (next) {
+    setActiveLecture(next.id, false);
+    showToast(`Loaded: ${next.title}`);
+  } else {
+    showToast("All 111 lectures & practice sessions done!");
+  }
+}
+
+function updateStats() {
+  const total = LECTURES.length;
+  const watchedCount = LECTURES.filter(l => state.watched[l.id]).length;
+  const practiceDoneCount = LECTURES.filter(l => (state.practiceMins[l.id] || 0) >= 120).length;
+  const totalMins = Object.values(state.practiceMins).reduce((a, b) => a + b, 0);
+
+  document.getElementById("statLectures").textContent = `${watchedCount} / ${total}`;
+  document.getElementById("barLectures").style.width = `${(watchedCount / total) * 100}%`;
+
+  document.getElementById("statPractice").textContent = `${practiceDoneCount} / ${total}`;
+  document.getElementById("barPractice").style.width = `${(practiceDoneCount / total) * 100}%`;
+
+  document.getElementById("statHours").textContent = `${(totalMins / 60).toFixed(1)} hrs`;
+  document.getElementById("barHours").style.width = `${Math.min(100, (totalMins / (total * 120)) * 100)}%`;
+}
+
+// Filters & Render
+function setClassFilter(val, btn) {
+  classFilter = val;
+  document.querySelectorAll("#classFilters button").forEach(b => b.classList.remove("active-tab"));
+  btn.classList.add("active-tab");
+  renderList();
+}
+
+function setStatusFilter(val, btn) {
+  statusFilter = val;
+  document.querySelectorAll("#statusFilters button").forEach(b => b.classList.remove("active-tab"));
+  btn.classList.add("active-tab");
+  renderList();
+}
+
+function renderList() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const container = document.getElementById("lectureList");
+
+  const filtered = LECTURES.filter(l => {
+    if (classFilter !== "all" && l.class !== classFilter) return false;
+    const isWatched = !!state.watched[l.id];
+    const mins = state.practiceMins[l.id] || 0;
+    const isFullyDone = isWatched && mins >= 120;
+
+    if (statusFilter === "pending" && isWatched) return false;
+    if (statusFilter === "practice" && mins >= 120) return false;
+    if (statusFilter === "done" && !isFullyDone) return false;
+
+    if (q && !l.title.toLowerCase().includes(q) && !l.chapter.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div style="text-align:center; padding:32px; color:var(--muted);">No lectures match this filter.</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(l => {
+    const isWatched = !!state.watched[l.id];
+    const mins = state.practiceMins[l.id] || 0;
+    const pct = Math.min(100, Math.round((mins / 120) * 100));
+    const isActive = l.id === state.activeId;
+
+    return `
+      <div class="lecture-card ${isActive ? 'is-active' : ''} ${isWatched && mins >= 120 ? 'is-done' : ''}">
+        <div class="check-wrap">
+          <input type="checkbox" ${isWatched ? 'checked' : ''} onchange="toggleWatched('${l.id}')" title="Mark lecture watched" />
+        </div>
+        <div class="lec-info">
+          <div class="lec-top">
+            <span class="badge ${l.class === '11th' ? 'c11' : 'c12'}">${l.class} #${l.pos}</span>
+            <span class="badge">${l.duration}</span>
+          </div>
+          <div class="lec-title">${l.title}</div>
+          <div class="practice-bar-wrap">
+            <div class="mini-track"><div class="mini-fill ${pct >= 100 ? 'complete' : ''}" style="width:${pct}%"></div></div>
+            <span class="practice-text">Practice: ${mins} / 120m ${pct >= 100 ? '✓' : ''}</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <a class="yt-btn" href="${l.url}" target="_blank" rel="noopener">Watch</a>
+          <button onclick="setActiveLecture('${l.id}', true)">2h Timer</button>
+          <button class="ghost" onclick="addPracticeMinutes('${l.id}', 15)">+15m</button>
+          ${mins < 120 ? `<button class="ghost" onclick="completePractice('${l.id}')">2h Done</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// UI Toggles & Backup
+function toggleTheme() {
+  document.body.classList.toggle("light");
+  state.theme = document.body.classList.contains("light") ? "light" : "dark";
+  saveState();
+}
+
+function toggleFocusMode() {
+  document.body.classList.toggle("focus-mode");
+  state.focusMode = document.body.classList.contains("focus-mode");
+  document.getElementById("focusModeBtn").textContent = `Focus Mode: ${state.focusMode ? 'ON' : 'OFF'}`;
+  saveState();
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "jee_maths_progress_backup.json";
+  a.click();
+  showToast("Backup downloaded!");
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      state = { ...state, ...data };
+      saveState();
+      updateStats();
+      renderActivePanel();
+      renderList();
+      showToast("Progress restored!");
+    } catch (err) {
+      showToast("Invalid backup file.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+// Init
+loadState();
+updateStats();
+renderActivePanel();
+updateTimerDisplay();
+renderList();
+</script>
+</body>
+</html>
